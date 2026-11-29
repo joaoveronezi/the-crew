@@ -1,0 +1,35 @@
+{
+  "id": "DARK-2",
+  "version": 1,
+  "issue": "14",
+  "title": "Dark mode for the settings page",
+  "summary": "The settings page follows the theme chosen with the header toggle.",
+  "batch": "web",
+  "depends_on": [
+    "DARK-1"
+  ],
+  "branch": "crew/DARK-2",
+  "models": {
+    "coder": "haiku",
+    "reviewer": "sonnet"
+  },
+  "allowed_files": [
+    {
+      "path": "web/src/settings/Settings.tsx",
+      "op": "edit"
+    }
+  ],
+  "checks": [
+    {
+      "id": "AC1",
+      "cmd": "npm --prefix web test -- --run",
+      "expect_exit": 0
+    }
+  ],
+  "gates": [
+    "npm --prefix web run lint",
+    "npm --prefix web run build"
+  ],
+  "max_rounds": 3,
+  "commit": "web: dark mode for the settings page (DARK-2)"
+}

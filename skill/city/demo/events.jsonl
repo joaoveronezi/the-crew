@@ -1,0 +1,45 @@
+{"ts":"2026-01-01T10:00:00Z","type":"orchestrator_started","task":"web","by":"orchestrator","data":{"pid":41001}}
+{"ts":"2026-01-01T10:00:02Z","type":"driver_launched","task":"DARK-1","by":"orchestrator","data":{"pid":41010,"reason":"start"}}
+{"ts":"2026-01-01T10:00:03Z","type":"driver_launched","task":"LOGIN-1","by":"orchestrator","data":{"pid":41011,"reason":"start"}}
+{"ts":"2026-01-01T10:00:40Z","type":"round","task":"DARK-1","by":"driver","data":{"round":1,"step":"coder","status":"implemented","summary":"Added a ThemeToggle component to the header and a `theme` preference persisted in localStorage; the CSS variables switch on `[data-theme=dark]`."}}
+{"ts":"2026-01-01T10:00:45Z","type":"round","task":"LOGIN-1","by":"driver","data":{"round":1,"step":"coder","status":"implemented","summary":"Replaced the fixed 500 ms sleep in login.test.ts with `waitFor` on the dashboard heading."}}
+{"ts":"2026-01-01T10:00:55Z","type":"checks","task":"DARK-1","by":"driver","data":{"round":1,"passed":["AC1","gate2"],"failed":[{"id":"gate1","code":1}]}}
+{"ts":"2026-01-01T10:01:02Z","type":"checks","task":"LOGIN-1","by":"driver","data":{"round":1,"passed":["AC1","gate1","gate2"],"failed":[]}}
+{"ts":"2026-01-01T10:01:35Z","type":"round","task":"DARK-1","by":"driver","data":{"round":2,"step":"coder","status":"implemented","summary":"Fixed the lint errors: removed an unused import and the `any` on the toggle handler."}}
+{"ts":"2026-01-01T10:01:40Z","type":"round","task":"LOGIN-1","by":"driver","data":{"round":1,"step":"reviewer","verdict":"changes_requested","open":1,"stuck":0,"new_blocking":1,"failed_acs":0}}
+{"ts":"2026-01-01T10:01:48Z","type":"checks","task":"DARK-1","by":"driver","data":{"round":2,"passed":["AC1","gate1","gate2"],"failed":[]}}
+{"ts":"2026-01-01T10:02:15Z","type":"round","task":"LOGIN-1","by":"driver","data":{"round":2,"step":"coder","status":"implemented","summary":"Also waits for the session cookie before asserting the redirect."}}
+{"ts":"2026-01-01T10:02:20Z","type":"round","task":"DARK-1","by":"driver","data":{"round":2,"step":"reviewer","verdict":"approve","open":0,"stuck":0,"new_blocking":0,"failed_acs":0}}
+{"ts":"2026-01-01T10:02:28Z","type":"checks","task":"LOGIN-1","by":"driver","data":{"round":2,"passed":["gate1","gate2"],"failed":[{"id":"AC1","code":1}]}}
+{"ts":"2026-01-01T10:02:30Z","type":"ready_to_merge","task":"DARK-1","by":"driver","data":{"head":"a1b2c3d","pr":null,"rounds":2,"keep_open":false,"cost_usd":0.12,"review_notes":1,"dry_run":false}}
+{"ts":"2026-01-01T10:02:32Z","type":"driver_launched","task":"SEARCH-1","by":"orchestrator","data":{"pid":41012,"reason":"start"}}
+{"ts":"2026-01-01T10:02:40Z","type":"help","task":"SEARCH-1","by":"driver","data":{"reason":"setup failed: npm --prefix web ci (exit 1)"}}
+{"ts":"2026-01-01T10:02:45Z","type":"round","task":"LOGIN-1","by":"driver","data":{"round":3,"step":"coder","status":"needs_replan","summary":"","reason":"The flake comes from the session timer in test/helpers/clock.ts, which the contract does not allow me to edit."}}
+{"ts":"2026-01-01T10:02:45Z","type":"needs_replan","task":"LOGIN-1","by":"driver","data":{"reason":"The flake comes from the session timer in test/helpers/clock.ts, which the contract does not allow me to edit."}}
+{"ts":"2026-01-01T10:02:55Z","type":"merged","task":"DARK-1","by":"boss","data":{"merge":"f00dbab","pr":null}}
+{"ts":"2026-01-01T10:02:58Z","type":"driver_launched","task":"DARK-2","by":"orchestrator","data":{"pid":41013,"reason":"start"}}
+{"ts":"2026-01-01T10:03:05Z","type":"triage","task":"SEARCH-1","by":"orchestrator","data":{"why":"driver asked for help","action":"retry","diagnosis":"The npm cache had a corrupt tarball; cleared ~/.npm/_cacache and the install passes.","fixed":true,"cost_usd":0.03}}
+{"ts":"2026-01-01T10:03:05Z","type":"retry","task":"SEARCH-1","by":"orchestrator","data":{"reason":"The npm cache had a corrupt tarball; cleared it and the install passes."}}
+{"ts":"2026-01-01T10:03:05Z","type":"driver_restarted","task":"SEARCH-1","by":"orchestrator","data":{"why":"driver asked for help","diagnosis":"cleared the npm cache","restart":1}}
+{"ts":"2026-01-01T10:03:06Z","type":"driver_launched","task":"SEARCH-1","by":"orchestrator","data":{"pid":41014,"reason":"retry after triage: driver asked for help"}}
+{"ts":"2026-01-01T10:03:15Z","type":"replanned","task":"LOGIN-1","by":"boss","data":{"reason":"v2: test/helpers/clock.ts is now in scope; use the fake clock instead of real timers."}}
+{"ts":"2026-01-01T10:03:35Z","type":"round","task":"DARK-2","by":"driver","data":{"round":1,"step":"coder","status":"implemented","summary":"The settings page now reads the theme from the same preference and uses the shared CSS variables."}}
+{"ts":"2026-01-01T10:03:45Z","type":"round","task":"SEARCH-1","by":"driver","data":{"round":1,"step":"coder","status":"implemented","summary":"Debounced the search input by 250 ms with the existing `debounce` helper."}}
+{"ts":"2026-01-01T10:03:50Z","type":"checks","task":"DARK-2","by":"driver","data":{"round":1,"passed":["AC1","AC2","gate1","gate2"],"failed":[]}}
+{"ts":"2026-01-01T10:04:00Z","type":"checks","task":"SEARCH-1","by":"driver","data":{"round":1,"passed":["AC1","gate1","gate2"],"failed":[]}}
+{"ts":"2026-01-01T10:04:25Z","type":"round","task":"DARK-2","by":"driver","data":{"round":1,"step":"reviewer","verdict":"approve","open":0,"stuck":0,"new_blocking":0,"failed_acs":0}}
+{"ts":"2026-01-01T10:04:32Z","type":"ready_to_merge","task":"DARK-2","by":"driver","data":{"head":"c0ffee1","pr":null,"rounds":1,"keep_open":false,"cost_usd":0.07,"review_notes":0,"dry_run":false}}
+{"ts":"2026-01-01T10:04:35Z","type":"driver_launched","task":"LOGIN-1","by":"orchestrator","data":{"pid":41015,"reason":"replanned"}}
+{"ts":"2026-01-01T10:04:40Z","type":"round","task":"SEARCH-1","by":"driver","data":{"round":1,"step":"reviewer","verdict":"changes_requested","open":2,"stuck":0,"new_blocking":2,"failed_acs":0}}
+{"ts":"2026-01-01T10:04:50Z","type":"merged","task":"DARK-2","by":"boss","data":{"merge":"beef123","pr":null}}
+{"ts":"2026-01-01T10:05:10Z","type":"round","task":"SEARCH-1","by":"driver","data":{"round":2,"step":"coder","status":"implemented","summary":"Cancels the pending debounce on unmount and added the missing test for an empty query."}}
+{"ts":"2026-01-01T10:05:18Z","type":"checks","task":"SEARCH-1","by":"driver","data":{"round":2,"passed":["AC1","AC2","gate1","gate2"],"failed":[]}}
+{"ts":"2026-01-01T10:05:30Z","type":"round","task":"LOGIN-1","by":"driver","data":{"round":1,"step":"coder","status":"implemented","summary":"Switched the login test to the fake clock and advanced it past the session refresh."}}
+{"ts":"2026-01-01T10:05:40Z","type":"checks","task":"LOGIN-1","by":"driver","data":{"round":1,"passed":["AC1","gate1","gate2"],"failed":[]}}
+{"ts":"2026-01-01T10:05:48Z","type":"round","task":"SEARCH-1","by":"driver","data":{"round":2,"step":"reviewer","verdict":"approve","open":0,"stuck":0,"new_blocking":0,"failed_acs":0}}
+{"ts":"2026-01-01T10:05:55Z","type":"ready_to_merge","task":"SEARCH-1","by":"driver","data":{"head":"dead101","pr":null,"rounds":2,"keep_open":false,"cost_usd":0.15,"review_notes":2,"dry_run":false}}
+{"ts":"2026-01-01T10:06:05Z","type":"merged","task":"SEARCH-1","by":"boss","data":{"merge":"abc1234","pr":null}}
+{"ts":"2026-01-01T10:06:12Z","type":"round","task":"LOGIN-1","by":"driver","data":{"round":1,"step":"reviewer","verdict":"approve","open":0,"stuck":0,"new_blocking":0,"failed_acs":0}}
+{"ts":"2026-01-01T10:06:20Z","type":"ready_to_merge","task":"LOGIN-1","by":"driver","data":{"head":"9f8e7d6","pr":null,"rounds":1,"keep_open":false,"cost_usd":0.11,"review_notes":0,"dry_run":false}}
+{"ts":"2026-01-01T10:06:32Z","type":"merged","task":"LOGIN-1","by":"boss","data":{"merge":"5a5a5a5","pr":null}}
+{"ts":"2026-01-01T10:06:34Z","type":"batch_done","task":"web","by":"orchestrator","data":{"tasks":"DARK-1=merged LOGIN-1=merged DARK-2=merged SEARCH-1=merged"}}

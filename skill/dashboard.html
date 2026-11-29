@@ -33,7 +33,8 @@
   .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gray); }
   .dot.on { background: var(--green); animation: pulse 1.6s infinite; }
   @keyframes pulse { 50% { opacity: .35; } }
-  .modes { margin-left: auto; display: inline-flex; background: var(--sunk); border-radius: 999px; padding: 3px; }
+  .city-link { margin-left: auto; font-size: 13px; font-weight: 600; color: var(--blue); text-decoration: none; }
+  .modes { display: inline-flex; background: var(--sunk); border-radius: 999px; padding: 3px; }
   .modes button { border: 0; background: none; padding: 4px 12px; border-radius: 999px; font-size: 13px; cursor: pointer; color: var(--muted); }
   .modes button[aria-pressed="true"] { background: var(--card); color: var(--ink); font-weight: 600; box-shadow: 0 1px 3px rgb(0 0 0 / .15); }
 
@@ -141,6 +142,7 @@
   <h1 id="run">Crew</h1>
   <span id="cost" class="muted"></span>
   <span class="live"><span id="dot" class="dot"></span><span id="status">connecting…</span></span>
+  <a class="city-link" href="/">City view</a>
   <div class="modes" role="group" aria-label="Level of detail">
     <button type="button" data-mode="simple">Simple</button>
     <button type="button" data-mode="tech">Technical</button>

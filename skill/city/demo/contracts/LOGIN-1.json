@@ -1,0 +1,37 @@
+{
+  "id": "LOGIN-1",
+  "version": 2,
+  "issue": "15",
+  "title": "Fix the flaky login test",
+  "summary": "login.test.ts passes 50 runs in a row without real-time sleeps.",
+  "batch": "web",
+  "depends_on": [],
+  "branch": "crew/LOGIN-1",
+  "models": {
+    "coder": "haiku",
+    "reviewer": "sonnet"
+  },
+  "allowed_files": [
+    {
+      "path": "web/test/login.test.ts",
+      "op": "edit"
+    },
+    {
+      "path": "web/test/helpers/clock.ts",
+      "op": "edit"
+    }
+  ],
+  "checks": [
+    {
+      "id": "AC1",
+      "cmd": "npm --prefix web test -- --run",
+      "expect_exit": 0
+    }
+  ],
+  "gates": [
+    "npm --prefix web run lint",
+    "npm --prefix web run build"
+  ],
+  "max_rounds": 3,
+  "commit": "web: fix the flaky login test (LOGIN-1)"
+}

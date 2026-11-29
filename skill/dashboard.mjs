@@ -1,7 +1,9 @@
 #!/usr/bin/env node
-// Live, read-only dashboard for crew runs, laid out like a chat: every run is a thread holding its batches, and
-// every task is a conversation in which the boss, orchestrator, driver, checks, coder and reviewer talk, plus an
-// "everyone" channel per run. Start it once and it picks up new runs as they appear.
+// Live, read-only dashboard for crew runs. Two views of the same data:
+//   /      The Crew City: an isometric town where every agent is a character driven by the run's real events.
+//   /chat  The chat: every run is a thread holding its batches, and every task is a conversation in which the boss,
+//          orchestrator, driver, checks, coder and reviewer talk, plus an "everyone" channel per run.
+// Start it once and it picks up new runs as they appear.
 //   node .claude/skills/crew/dashboard.mjs [run-id | run-dir] [--port 4777]
 // Without a run it lists every run in the state dir; with one it shows only that run.
 // Serves on 127.0.0.1 only and never writes anything. It reads the run's files directly (no lib.mjs import), so it
@@ -10,6 +12,7 @@ import { execFileSync } from 'node:child_process';
 import { closeSync, existsSync, openSync, readdirSync, readFileSync, readSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { basename, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const STATUS = new Set(['help', 'ready_to_merge', 'needs_replan', 'blocked', 'escalate', 'abandoned', 'merged',
   'needs_human', 'retry', 'replanned', 'rebase_needed']);
@@ -27,7 +30,12 @@ const target = args[0];
 let ROOT = process.cwd();
 try { ROOT = execFileSync('git', ['rev-parse', '--show-toplevel'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { /* not a repo */ }
 let STATE_DIR = '.claude/crew';
-try { STATE_DIR = JSON.parse(readFileSync(join(ROOT, '.claude/crew.config.json'), 'utf8')).stateDir ?? STATE_DIR; } catch { /* defaults */ }
+let DELIVERY = 'local'; // the city shows a github PR waiting for your merge differently from a local hand-off
+try {
+  const config = JSON.parse(readFileSync(join(ROOT, '.claude/crew.config.json'), 'utf8'));
+  STATE_DIR = config.stateDir ?? STATE_DIR;
+  DELIVERY = config.delivery?.mode === 'github' ? 'github' : 'local';
+} catch { /* defaults */ }
 // Where runs live: the current layout first, then the older PR/CI one.
 const RUN_PARENTS = [join(ROOT, STATE_DIR, 'runs'), join(ROOT, '.claude/loops')];
 const isRunDir = (d) => existsSync(join(d, 'events.jsonl')) || existsSync(join(d, 'contracts')) || existsSync(join(d, 'batches'));
@@ -139,9 +147,11 @@ function reviewOutput(runDir, task, round, ts) {
 function message(runDir, e) {
   const d = e.data ?? {};
   const m = { ts: e.ts, type: e.type, by: e.by };
-  for (const k of ['round', 'step', 'status', 'verdict', 'open', 'pr', 'rounds', 'cost_usd', 'dry_run', 'passed', 'failed']) if (d[k] != null) m[k] = d[k];
+  for (const k of ['round', 'step', 'status', 'verdict', 'open', 'pr', 'rounds', 'cost_usd', 'dry_run', 'passed', 'failed', 'action', 'restart']) if (d[k] != null) m[k] = d[k];
   if (d.summary) m.summary = clip(d.summary, 4000);
   if (d.reason) m.reason = clip(d.reason, 1000);
+  else if (d.diagnosis) m.reason = clip(d.diagnosis, 1000); // triage explains itself in `diagnosis`
+  if (d.why) m.why = clip(d.why, 300);
   if (d.tasks) m.tasks = clip(String(d.tasks), 400);
   if (Array.isArray(d.findings)) m.findings = d.findings.slice(0, 5).map((f) => clip(f.problem ?? f.key, 300));
   if (e.type === 'round' && d.step === 'reviewer') {
@@ -228,7 +238,7 @@ function snapshot(runDir) {
   });
   const all = batches.flatMap((b) => b.tasks);
   return {
-    run: basename(runDir), github,
+    run: basename(runDir), github, delivery: github ? 'github' : DELIVERY,
     phases: github ? ['prepare', 'code', 'verify', 'review', 'sync', 'publish', 'ci', 'handoff'] : ['prepare', 'code', 'verify', 'review', 'sync', 'handoff'],
     cost: all.reduce((s, t) => s + t.cost, 0),
     waiting: all.filter((t) => WAITING_ON_BOSS.includes(t.state)).map((t) => ({ id: t.id, state: t.state })),
@@ -252,6 +262,9 @@ function runIndex(runs) {
   return [...runs].map(([id, dir]) => { try { return runSummary(id, dir); } catch { return null; } })
     .filter(Boolean).sort((a, b) => b.updated.localeCompare(a.updated));
 }
+// A named ping every 15 s, so a page can tell a quiet run from a dead connection.
+setInterval(() => { for (const res of clients.keys()) res.write('event: ping\ndata: {}\n\n'); }, 15_000).unref();
+
 setInterval(() => {
   if (!clients.size) return;
   const runs = listRuns();
@@ -265,10 +278,35 @@ setInterval(() => {
   }
 }, 1000);
 
-const PAGE = readFileSync(new URL('./dashboard.html', import.meta.url), 'utf8');
+const CHAT = readFileSync(new URL('./dashboard.html', import.meta.url), 'utf8');
+// The city is a page plus ES modules. Only these files are ever served, by name: no path from a request reaches the disk.
+const CITY_DIR = new URL('./city/', import.meta.url);
+const CITY = readFileSync(new URL('city.html', CITY_DIR), 'utf8');
+const CITY_FILES = new Map(['app.mjs', 'model.mjs', 'behavior.mjs', 'world.mjs', 'sim.mjs', 'art.mjs', 'sprites.mjs', 'render.mjs', 'city.css']
+  .map((f) => [`/city/${f}`, { body: readFileSync(new URL(f, CITY_DIR), 'utf8'), type: f.endsWith('.css') ? 'text/css; charset=utf-8' : 'text/javascript; charset=utf-8' }]));
+// A recorded example run (contracts, batches, events.jsonl) that the city replays as its demo.
+const DEMO_DIR = fileURLToPath(new URL('./city/demo/', import.meta.url));
+// The city's page loads nothing but its own files and talks only to this server.
+const CITY_CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+
 const server = createServer((req, res) => {
   if (req.method !== 'GET') return res.writeHead(405).end();
+  // Only answer to our own address: a web page that rebinds a domain to 127.0.0.1 can't read the runs.
+  const host = (req.headers.host ?? '').toLowerCase();
+  if (host !== `127.0.0.1:${port}` && host !== `localhost:${port}`) return res.writeHead(421).end();
+  res.setHeader('x-content-type-options', 'nosniff');
   const url = new URL(req.url, 'http://localhost');
+  // Replay: the whole run in one snapshot; the page rebuilds every moment of it from the events.
+  if (url.pathname === '/replay') {
+    const runs = listRuns();
+    const dir = url.searchParams.has('demo') ? DEMO_DIR : runs.get(url.searchParams.get('run') ?? '');
+    if (!dir) return res.writeHead(404, { 'content-type': 'application/json' }).end('{"error":"no such run"}');
+    let body;
+    try { body = JSON.stringify({ ...snapshot(dir), demo: url.searchParams.has('demo') }); } catch (e) { return res.writeHead(500, { 'content-type': 'application/json' }).end(JSON.stringify({ error: String(e.message) })); }
+    return res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }).end(body);
+  }
+  const file = CITY_FILES.get(url.pathname);
+  if (file) return res.writeHead(200, { 'content-type': file.type, 'cache-control': 'no-store' }).end(file.body);
   if (url.pathname === '/stream') {
     res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-store', connection: 'keep-alive' });
     const runs = listRuns();
@@ -279,7 +317,8 @@ const server = createServer((req, res) => {
     req.on('close', () => clients.delete(res));
     return;
   }
-  if (url.pathname === '/') return res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' }).end(PAGE);
+  if (url.pathname === '/') return res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'content-security-policy': CITY_CSP }).end(CITY);
+  if (url.pathname === '/chat') return res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' }).end(CHAT);
   res.writeHead(404).end();
 });
 
@@ -289,5 +328,5 @@ server.on('error', (e) => {
   console.error(e.message);
   process.exit(1);
 });
-server.on('listening', () => console.log(`crew dashboard for ${PINNED ? basename(PINNED) : `every run in ${STATE_DIR}/runs`}: http://127.0.0.1:${port}`));
+server.on('listening', () => console.log(`crew dashboard for ${PINNED ? basename(PINNED) : `every run in ${STATE_DIR}/runs`}: http://127.0.0.1:${port} (city) · http://127.0.0.1:${port}/chat (chat) · http://127.0.0.1:${port}/?demo (demo)`));
 server.listen(port, '127.0.0.1');

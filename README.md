@@ -78,7 +78,19 @@ Then, in Claude Code inside your project, on your strongest model:
 
 Start with one small issue, and read the contract before you rehearse it. That's where a misunderstanding costs nothing to fix.
 
-Follow a run with `/crew status <run-id>` and `/crew cost <run-id>`. For a live view, run `node .claude/skills/crew/dashboard.mjs` once and leave it open at http://127.0.0.1:4777. It reads like a chat app: every run is a thread you open to see its batches, and every task is a conversation in which the boss, coder, checks and reviewer talk, plus an everyone channel per run. New runs show up on their own. Pass a run id to show only that run.
+Follow a run with `/crew status <run-id>` and `/crew cost <run-id>`.
+
+## Watch it: The Crew City
+
+![The Crew City](docs/city/demo.gif)
+
+For a live view, run `node .claude/skills/crew/dashboard.mjs` once and leave it open at http://127.0.0.1:4777. The crew appears as a small pixel-art town: the boss plans at HQ, drivers carry each task's package from the coding studio to the checks factory and the review office, reviewers stamp it, the boss merges it, and agents with nothing to do wait at the café. Every move comes from the run's real events, and a click on any character, building or task shows the technical detail behind it. New runs show up on their own; pass a run id to show only that run.
+
+- Try it without a run: http://127.0.0.1:4777/?demo replays a recorded example run.
+- Replay any finished run with `/?replay=<run-id>`.
+- Prefer text? `/chat` shows the same run as a chat between the agents.
+
+[How the city maps the crew's events](docs/city.md).
 
 ## Docs
 
@@ -86,6 +98,7 @@ Follow a run with `/crew status <run-id>` and `/crew cost <run-id>`. For a live 
 - [Configuration](docs/configuration.md): issue sources, delivery, locks, sandbox, attribution.
 - [Security](docs/security.md): what each agent can and can't do, and what stays your responsibility.
 - [Cost](docs/cost.md): models, caching, measured numbers, the cost ledger.
+- [The Crew City](docs/city.md): the live dashboard, what each place and character means, replay and the demo.
 
 ## Limits
 

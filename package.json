@@ -9,7 +9,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "test": "node --test test/crew.test.mjs",
-    "check": "for f in skill/*.mjs skill/agents/*.mjs skill/templates/*.mjs; do node --check $f || exit 1; done && npm test"
+    "test": "node --test test/*.test.mjs",
+    "check": "for f in skill/*.mjs skill/agents/*.mjs skill/templates/*.mjs skill/city/*.mjs scripts/*.mjs test/*.mjs; do node --check $f || exit 1; done && npm test"
   }
 }

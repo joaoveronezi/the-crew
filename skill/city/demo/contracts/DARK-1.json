@@ -1,0 +1,37 @@
+{
+  "id": "DARK-1",
+  "version": 1,
+  "issue": "12",
+  "title": "Add a dark mode toggle",
+  "summary": "A header toggle switches the app between light and dark themes and remembers the choice.",
+  "batch": "web",
+  "depends_on": [],
+  "branch": "crew/DARK-1",
+  "models": {
+    "coder": "haiku",
+    "reviewer": "sonnet"
+  },
+  "allowed_files": [
+    {
+      "path": "web/src/header/ThemeToggle.tsx",
+      "op": "edit"
+    },
+    {
+      "path": "web/src/theme.css",
+      "op": "edit"
+    }
+  ],
+  "checks": [
+    {
+      "id": "AC1",
+      "cmd": "npm --prefix web test -- --run",
+      "expect_exit": 0
+    }
+  ],
+  "gates": [
+    "npm --prefix web run lint",
+    "npm --prefix web run build"
+  ],
+  "max_rounds": 3,
+  "commit": "web: add a dark mode toggle (DARK-1)"
+}

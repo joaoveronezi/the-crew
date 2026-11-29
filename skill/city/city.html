@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Crew City</title>
+<link rel="stylesheet" href="/city/city.css">
+<script type="module" src="/city/app.mjs"></script>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><canvas id="logo" width="18" height="12" aria-hidden="true"></canvas><span>The Crew</span></div>
+  <span id="status" class="pill gray">Connecting…</span>
+  <label class="runpick"><span class="sr">Run</span><select id="run" aria-label="Run"></select></label>
+  <div id="stats" class="stats" aria-label="Run summary"></div>
+  <nav class="views" aria-label="View">
+    <a id="view-city" href="/" aria-current="page">City</a>
+    <a id="view-chat" href="/chat">Chat</a>
+  </nav>
+  <div class="menu">
+    <button id="settings" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Settings">⚙</button>
+    <div id="settings-panel" class="popover" hidden>
+      <label><input id="opt-labels" type="checkbox"> Show every name</label>
+      <label><input id="opt-tags" type="checkbox" checked> Task tags under drivers</label>
+      <label><input id="opt-motion" type="checkbox"> Reduce motion</label>
+      <hr>
+      <a id="go-live" href="/">Live view</a>
+      <a id="go-replay" href="/">Replay this run</a>
+      <a href="/?demo">Watch the demo</a>
+    </div>
+  </div>
+</header>
+
+<main id="layout" class="layout">
+  <aside id="side" class="side" aria-label="Run, tasks and crew">
+    <button id="side-toggle" class="collapse" type="button" aria-expanded="true" aria-controls="side-body" title="Collapse the sidebar">‹</button>
+    <div id="side-body" class="side-body">
+      <section id="run-box" class="box"></section>
+      <section id="alerts" class="alerts" aria-live="polite"></section>
+      <section class="box">
+        <h2>Tasks</h2>
+        <ul id="tasks" class="tasks"></ul>
+      </section>
+      <section class="box">
+        <h2>Crew</h2>
+        <ul id="crew" class="crew"></ul>
+      </section>
+    </div>
+  </aside>
+
+  <section class="stage" aria-label="City">
+    <canvas id="city" tabindex="0" aria-label="The city. Click a character, building or place to inspect it. Arrow keys pan, plus and minus zoom."></canvas>
+    <div id="banner" class="banner" hidden></div>
+    <div class="controls" role="toolbar" aria-label="Camera">
+      <button id="zoom-in" type="button" title="Zoom in" aria-label="Zoom in">+</button>
+      <button id="zoom-out" type="button" title="Zoom out" aria-label="Zoom out">−</button>
+      <button id="zoom-fit" type="button" title="Show the whole city" aria-label="Show the whole city">⌂</button>
+      <button id="fullscreen" type="button" title="Expand the city" aria-label="Expand the city" aria-pressed="false">⤢</button>
+    </div>
+    <div id="replay" class="replay" hidden>
+      <span id="replay-badge" class="badge">DEMO</span>
+      <button id="play" type="button" aria-label="Pause">❚❚</button>
+      <button id="restart" type="button" aria-label="Restart">↺</button>
+      <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Position in the recording">
+      <span id="clock" class="mono"></span>
+      <select id="speed" aria-label="Playback speed"><option value="1">1×</option><option value="2">2×</option><option value="3" selected>3×</option><option value="5">5×</option><option value="8">8×</option></select>
+    </div>
+    <aside id="inspector" class="inspector" hidden aria-live="polite">
+      <button id="inspector-close" class="x" type="button" aria-label="Close">×</button>
+      <div id="inspector-body"></div>
+    </aside>
+  </section>
+
+  <section id="activity" class="activity" aria-label="Activity">
+    <div class="activity-head">
+      <button id="activity-toggle" type="button" class="collapse-h" aria-expanded="true" aria-controls="activity-body">▾ Activity</button>
+      <div class="filters">
+        <select id="f-task" aria-label="Filter by task"><option value="">All tasks</option></select>
+        <select id="f-agent" aria-label="Filter by agent"><option value="">Everyone</option><option value="boss">Boss</option><option value="orchestrator">Orchestrator</option><option value="driver">Driver</option><option value="coder">Coder</option><option value="reviewer">Reviewer</option><option value="checks">Checks</option><option value="triage">Triage</option></select>
+        <select id="f-type" aria-label="Filter by kind"><option value="">Everything</option><option value="work">Coder & reviewer</option><option value="checks">Checks</option><option value="status">Status changes</option><option value="problems">Problems</option></select>
+      </div>
+      <span id="activity-count" class="muted"></span>
+    </div>
+    <ol id="activity-body" class="log"></ol>
+  </section>
+</main>
+</body>
+</html>
